@@ -19,20 +19,29 @@ class NumpyPerceptron:
 
     def fit(self, x_inputs, y_labels):
         update, iteration = True, 1
-        x = np.atleast_2d(np.asarray(x_inputs))
-        y = +np.asarray(y_labels).flatten()
-        self.weights = np.array([0.0] * np.size(x[0]))
+        x = np.asarray(x_inputs)
+        y = np.asarray(y_labels)
+        if len(x) == 0 or len(y) == 0:
+            raise ValueError("Cannot train with empty values")
+        if x.ndim == 1:
+            self.weights = np.array([0.0])
+            x = np.reshape(x, shape=(x.shape[0], 1))
+        else:
+            self.weights = np.array([0.0] * x.shape[1])
         self.bias = 0.0
+        if x.shape[0] != len(y):
+            raise ValueError("x and y must have same number of elements")
+        if x.dtype != "int64":
+            raise ValueError("Perceptron only accepts integer data type.")
         while update and iteration <= self.max_epoch:
             update = False
-            for i in range(np.shape(x)[0]):
-                ws = np.dot(x[i], self.weights)
-                ws += self.bias
-                res = step(ws)
-                if y[i] != res:
-                    correction_var = self.lr * (y[i] - res)
-                    self.weights += x[i] * correction_var
-                    self.bias += correction_var
+            for i in range(x.shape[0]):
+                ws = x[i] @ self.weights + self.bias
+                predictions = (ws > 0).astype(int)
+                if y[i] != predictions:
+                    cr = self.lr * (y[i] - predictions)
+                    self.weights += x[i] * cr
+                    self.bias += cr
                     update = True
                     if self.verbose:
                         print(f"weights {self.weights}, bias : {self.bias}")
@@ -52,7 +61,13 @@ class NumpyPerceptron:
 
     def predict(self, x_inputs):
         predictions = np.array([])
-        x = np.atleast_2d(np.asarray(x_inputs))
+        x = np.asarray(x_inputs)
+        if x.ndim == 1:
+            x = np.reshape(x, shape=(x.shape[0], 1))
+        if x.shape[1] != len(self.weights):
+            raise ValueError(
+                "The number features to predict doesn't match the data used to fit the perceptron"
+            )
         if self.training_result == "converged":
             ws = x @ self.weights + self.bias
             predictions = (ws > 0).astype(int)
@@ -63,6 +78,14 @@ class NumpyPerceptron:
             return "run the training first so the perceptron can learn the weights "
 
 
-n = NumpyPerceptron(verbose=True)
-n.fit([[0, 0], [0, 1], [1, 0], [1, 1]], [0, 0, 0, 1])
-print(n.predict([[0, 0], [0, 1], [1, 0], [1, 1]]))
+n = NumpyPerceptron()
+x1 = [[0, 0], [0, 1], [1, 0], [1, 1]]
+y1 = [0, 0, 0, 1]
+n.fit(x1, y1)
+print(n.predict(x1))
+
+p = NumpyPerceptron(max_epoch=1000)
+x2 = [15, 28, 35, 36, 34, 33, 39, 40, 52, 68, 88]
+y2 = [0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1]
+p.fit(x2, y2)
+print(p.predict([1, 18, 19, 20, 23, 35, 36, 37, 38, 40, 77]))
