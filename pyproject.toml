@@ -1,7 +1,7 @@
 [project]
 name = "single-perceptron"
 version = "0.1.0"
-description = "Add your description here"
+description = "A single perceptron that can be trained with support for NumPy for fast calculations"
 readme = "README.md"
 authors = [
     { name = "arun-cpu07", email = "arunsankar070109@gmail.com" }
