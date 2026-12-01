@@ -31,17 +31,32 @@ cd single-perceptron
 uv sync
 ```
 
-To use it as a dependency in your own project instead:
+To use the numpy version add the NumPy library which exists as an optional dependency in this project:
 
 ```bash
-uv add git+https://github.com/arun-cpu07/single-perceptron
+uv sync --extra numpy
 ```
+
+To use it as a dependency in your own project instead:
+
+Numpy version:
+```bash
+
+uv add single-perceptron[numpy] @ git+https://github.com/arun-cpu07/single-perceptron
+```
+
+Standard version:
+```bash
+uv add git+https://github.com/arun-cpu07/single-perceptron
+
+```
+
 
 ## Usage
 
-The `Perceptron` class provides two methods:
+The `Perceptron` and `NumpyPerceptron` classes provides two methods each:
 
-- `fit(X, y)`: trains the perceptron on the training data.
+- `fit(x, y)`: trains the perceptron on the training data.
 - `predict(x)`: returns `1` or `0` for a given input, based on what it learned.
 
 Example using an AND gate:
@@ -67,6 +82,10 @@ To see the built-in demo (logic gates, pass/fail marks and loan approval), run:
 uv run single-perceptron
 ```
 
+The perceptron only supports numerical training data so text data should be converted to integers first
+
+The perceptron also acts as a binary classifier meaning it can only classify everything as 0 or 1. So labels must be binary.
+
 ## Parameters
 
 | Parameter   | Default | Description                                                                                          |
@@ -78,7 +97,7 @@ Some `max_epoch` values that work for the examples in this repo:
 
 | Example                       | Epochs needed to converge | `max_epoch` used |
 |-------------------------------|---------------------------|------------------|
-| Logic gates (AND, OR, NOT...) | well under 100            | `100` (default)  |
+| Logic gates (AND, OR, NOT, NAND, NOR) | well under 100            | `100` (default)  |
 | Pass/fail from marks          | 157                       | `500`            |
 | Loan approval (scaled data)   | 1479                      | `5000`           |
 
@@ -107,8 +126,9 @@ The result is also not perfectly precise near the boundary: with a loan limit of
 
 ```
 src/single_perceptron/
-    __init__.py       # exports Perceptron and the demo main()
-    perceptron.py     # the step function and the Perceptron class
+    __init__.py             # exports Perceptron and the demo main()
+    perceptron.py           # the step function and the Perceptron class
+    numpy_perceptron.py     # the perceptron implemented using NumPy library
 tests/
     test_perceptron.py
 ```
