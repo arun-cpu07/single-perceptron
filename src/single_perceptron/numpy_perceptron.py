@@ -76,16 +76,3 @@ class NumpyPerceptron:
             return "the training didn't converge. If it a lineraly seperable dataset try increasing max_epoch"
         else:
             return "run the training first so the perceptron can learn the weights "
-
-
-n = NumpyPerceptron()
-x1 = [[0, 0], [0, 1], [1, 0], [1, 1]]
-y1 = [0, 0, 0, 1]
-n.fit(x1, y1)
-print(n.predict(x1))
-
-p = NumpyPerceptron(max_epoch=1000)
-x2 = [15, 28, 35, 36, 34, 33, 39, 40, 52, 68, 88]
-y2 = [0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1]
-p.fit(x2, y2)
-print(p.predict([1, 18, 19, 20, 23, 35, 36, 37, 38, 40, 77]))
