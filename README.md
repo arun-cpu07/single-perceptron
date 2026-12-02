@@ -125,9 +125,9 @@ Some `max_epoch` values that work for the examples in this repo:
 A single perceptron can only solve **linearly separable** problems. This means that if you plot the inputs, the ones that should fire and the ones that shouldn't must be separable by a single straight line.
 
 - AND, OR, NOT, NOR and NAND gates are linearly separable, so the perceptron can learn them.
-- XOR is **not** linearly separable. No single straight line can divide the points (0,0), (1,1) from (1,0), (0,1), so a single perceptron will never converge on it.
+- XOR is **not** linearly separable. No single straight line can divide the points (0,0), (1,1) from (1,0), (0,1), so a single perceptron will never converge on it. But the NumpyPerceptron enables you to retain the weights and bias from the epoch that had the highest accuracy and **predict** values based on it.
 
-For data that is linearly separable, the perceptron is mathematically guaranteed to find a solution. For data that isn't, it never will.
+For data that is linearly separable, the perceptron is mathematically guaranteed to find a solution. For data that isn't, it never will. And in such cases when using NumpyPerceptron you can use `predict()` as usual and the results use the best resolved weights during training and is **not** 100% accurate
 
 ### Slow convergence and unscaled data (loan example)
 
