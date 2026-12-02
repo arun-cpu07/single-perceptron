@@ -74,7 +74,24 @@ print(p.predict([1, 1]))  # 1
 print(p.predict([0, 1]))  # 0
 ```
 
-To use it in your own program, create a `main.py` in the root folder and add `from single_perceptron import Perceptron`.
+However while using NumpyPerceptron class each record is within a square bracket so a single record with multiple feature is given as `p.predict([[0, 1]]) `
+```python
+from single_perceptron import NumpyPerceptron
+
+x = [[0, 0], [0, 1], [1, 0], [1, 1]]
+y = [0, 0, 0, 1]
+
+p = NumpyPerceptron(verbose=True)
+p.fit(x, y)
+print(p.predict([[1, 1]]))  # 1
+print(p.predict([[0, 1]]))  # 0
+
+"""The biggest advantage of NumpyPercetron is that it allows multiple records to predicted at once thanks to the matrix operations """
+
+print(p.predict([[0, 0], [1, 0], [0, 1], [1, 1]]))  # 0, 0, 0, 1
+```
+
+To use it in your own program, create a `main.py` in the root folder and add `from single_perceptron import Perceptron` or for NumPy version `from single_perceptron import NumpyPerceptron`
 
 To see the built-in demo (logic gates, pass/fail marks and loan approval), run:
 
