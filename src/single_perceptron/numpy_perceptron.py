@@ -17,6 +17,9 @@ class NumpyPerceptron:
         self.verbose = verbose
         self.training_result = "not trained"
         self.initWeightsTo0 = True
+        self.bestAccuracy = 0
+        self.bestWeights = np.array([])
+        self.bestBias = 0.0
 
     def fit(self, x_inputs, y_labels):
         update, iteration = True, 1
@@ -51,12 +54,19 @@ class NumpyPerceptron:
                     self.bias += cr
                     update = True
                     if self.verbose:
+                        print(f"Inputs : {x[i]} labels: {y[i]}")
                         print(f"weights {self.weights}, bias : {self.bias}")
             iteration += 1
+            #            validation = self.predict(x)
+            accuracy = np.mean(predictions == y)
+            if accuracy >= self.bestAccuracy:
+                self.bestAccuracy = accuracy
+                self.bestWeights = self.weights.copy()
+                self.bestBias = self.bias
         if update:
             if self.verbose:
                 print(
-                    f"The training didn't converge after {iteration - 1} runs. The weights resolved are {self.weights}"
+                    f"The training didn't converge after {iteration - 1} runs. The weights resolved are {self.weights}\nThe best accuarcy was {self.bestAccuracy} with corresponding weights: {self.bestWeights} and bias: {self.bestBias}"
                 )
             self.training_result = "not converged"
         else:
@@ -80,6 +90,8 @@ class NumpyPerceptron:
             predictions = (ws > 0).astype(int)
             return predictions
         elif self.training_result == "not converged":
-            return "the training didn't converge. If it a lineraly seperable dataset try increasing max_epoch"
+            ws = x @ self.bestWeights + self.bestBias
+            predictions = (ws > 0).astype(int)
+            return predictions
         else:
             return "run the training first so the perceptron can learn the weights "
