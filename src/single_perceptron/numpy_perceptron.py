@@ -39,6 +39,7 @@ class NumpyPerceptron:
         if x.shape[0] != len(y):
             raise ValueError("x and y must have same number of elements")
         self.initWeightsTo0 = False
+        self.training_result = "not trained"
         while update and iteration <= self.max_epoch:
             update = False
             for i in range(x.shape[0]):
