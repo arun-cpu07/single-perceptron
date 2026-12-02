@@ -16,23 +16,29 @@ class NumpyPerceptron:
         self.max_epoch = max_epoch
         self.verbose = verbose
         self.training_result = "not trained"
+        self.initWeightsTo0 = True
 
     def fit(self, x_inputs, y_labels):
         update, iteration = True, 1
-        x = np.asarray(x_inputs)
+        x = np.asarray(x_inputs, dtype="float")
         y = np.asarray(y_labels)
         if len(x) == 0 or len(y) == 0:
             raise ValueError("Cannot train with empty values")
         if x.ndim == 1:
-            self.weights = np.array([0.0])
+            if self.initWeightsTo0:
+                self.weights = np.array([0.0])
+                print("weights initialised to 0")
             x = np.reshape(x, shape=(x.shape[0], 1))
         else:
-            self.weights = np.array([0.0] * x.shape[1])
-        self.bias = 0.0
+            if self.initWeightsTo0:
+                self.weights = np.array([0.0] * x.shape[1])
+        if self.initWeightsTo0:
+            self.bias = 0.0
+            print("bias initialised to 0")
+
         if x.shape[0] != len(y):
             raise ValueError("x and y must have same number of elements")
-        if x.dtype != "int64":
-            raise ValueError("Perceptron only accepts integer data type.")
+        self.initWeightsTo0 = False
         while update and iteration <= self.max_epoch:
             update = False
             for i in range(x.shape[0]):
