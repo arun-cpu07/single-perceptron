@@ -21,10 +21,22 @@ class NumpyPerceptron:
         self.bestWeights = np.array([])
         self.bestBias = 0.0
 
-    def fit(self, x_inputs, y_labels):
+    def fit(
+        self,
+        x_inputs,
+        y_labels,
+        validation_dataset=None,
+        validation_labels=None,
+        test_dataset=None,
+        test_labels=None,
+    ):
         update, iteration = True, 1
         x = np.asarray(x_inputs, dtype="float")
         y = np.asarray(y_labels)
+        v = np.asarray(validation_dataset)
+        v_y = np.asarray(validation_labels)
+        t = np.asarray(test_dataset)
+        t_y = np.asarray(test_labels)
         if len(x) == 0 or len(y) == 0:
             raise ValueError("Cannot train with empty values")
         if x.ndim == 1:
@@ -47,22 +59,56 @@ class NumpyPerceptron:
             update = False
             for i in range(x.shape[0]):
                 ws = x[i] @ self.weights + self.bias
-                predictions = (ws > 0).astype(int)
-                if y[i] != predictions:
-                    cr = self.lr * (y[i] - predictions)
+                prediction = (ws > 0).astype(int)
+                if y[i] != prediction:
+                    cr = self.lr * (y[i] - prediction)
                     self.weights += x[i] * cr
                     self.bias += cr
                     update = True
                     if self.verbose:
-                        print(f"Inputs : {x[i]} labels: {y[i]}")
+                        print(
+                            f"Inputs : {x[i]} labels: {y[i]} prediction: {prediction}"
+                        )
                         print(f"weights {self.weights}, bias : {self.bias}")
             iteration += 1
-            #            validation = self.predict(x)
-            accuracy = np.mean(predictions == y)
-            if accuracy >= self.bestAccuracy:
-                self.bestAccuracy = accuracy
-                self.bestWeights = self.weights.copy()
-                self.bestBias = self.bias
+            if not validation_dataset:
+                if self.verbose:
+                    print("No validation dataset provided. skipping validation.")
+            else:
+                validation = v @ self.weights + self.bias
+                predictions = (validation > 0).astype(int)
+                accuracy = np.mean(predictions == v_y)
+                if accuracy >= self.bestAccuracy:
+                    self.bestAccuracy = accuracy
+                    self.bestWeights = self.weights.copy()
+                    self.bestBias = self.bias
+        if not test_dataset:
+            if self.verbose:
+                print("No testing dataset provided. skipping tests")
+        else:
+            tp, tn, fp, fn = 0, 0, 0, 0
+            test = t @ self.bestWeights + self.bestBias
+            test_prediction = (test > 0).astype(int)
+            for i in range(len(test_prediction)):
+                if test_prediction[i] == t_y[i]:
+                    if y[i] == 1:
+                        tp += 1
+                    else:
+                        tn += 1
+                else:
+                    if y[i] == 1:
+                        fn += 1
+                    else:
+                        fp += 1
+            f1 = (2 * tp) / (2 * tp + fp + fn)
+            a = tp + tn / len(test_prediction)
+            precision = tp / tp + fp
+            recall = tp / tp + fn
+            spec = tn / tn + fp
+            print(
+                f"Accuracy: {a} \n Precision: {precision} \nRecall: {recall}\nSpecificity: {spec} \nF1 score was: {f1}."
+            )
+
         if update:
             if self.verbose:
                 print(
