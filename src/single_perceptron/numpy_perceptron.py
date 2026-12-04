@@ -33,10 +33,6 @@ class NumpyPerceptron:
         update, iteration = True, 1
         x = np.asarray(x_inputs, dtype="float")
         y = np.asarray(y_labels)
-        v = np.asarray(validation_dataset)
-        v_y = np.asarray(validation_labels)
-        t = np.asarray(test_dataset)
-        t_y = np.asarray(test_labels)
         if len(x) == 0 or len(y) == 0:
             raise ValueError("Cannot train with empty values")
         if x.ndim == 1:
@@ -71,48 +67,25 @@ class NumpyPerceptron:
                         )
                         print(f"weights {self.weights}, bias : {self.bias}")
             iteration += 1
-            if not validation_dataset:
+            if validation_dataset is None:
                 if self.verbose:
                     print("No validation dataset provided. skipping validation.")
             else:
-                validation = v @ self.weights + self.bias
-                predictions = (validation > 0).astype(int)
-                accuracy = np.mean(predictions == v_y)
-                if accuracy >= self.bestAccuracy:
-                    self.bestAccuracy = accuracy
-                    self.bestWeights = self.weights.copy()
-                    self.bestBias = self.bias
-        if not test_dataset:
+                self.validation(validation_dataset, validation_labels)
+                if self.verbose:
+                    print(
+                        f"\nThe best accuarcy was {self.bestAccuracy} with corresponding weights: {self.bestWeights} and bias: {self.bestBias}"
+                    )
+        if test_dataset is None:
             if self.verbose:
                 print("No testing dataset provided. skipping tests")
         else:
-            tp, tn, fp, fn = 0, 0, 0, 0
-            test = t @ self.bestWeights + self.bestBias
-            test_prediction = (test > 0).astype(int)
-            for i in range(len(test_prediction)):
-                if test_prediction[i] == t_y[i]:
-                    if y[i] == 1:
-                        tp += 1
-                    else:
-                        tn += 1
-                else:
-                    if y[i] == 1:
-                        fn += 1
-                    else:
-                        fp += 1
-            f1 = (2 * tp) / (2 * tp + fp + fn)
-            a = tp + tn / len(test_prediction)
-            precision = tp / tp + fp
-            recall = tp / tp + fn
-            spec = tn / tn + fp
-            print(
-                f"Accuracy: {a} \n Precision: {precision} \nRecall: {recall}\nSpecificity: {spec} \nF1 score was: {f1}."
-            )
+            self.test(test_dataset, test_labels)
 
         if update:
             if self.verbose:
                 print(
-                    f"The training didn't converge after {iteration - 1} runs. The weights resolved are {self.weights}\nThe best accuarcy was {self.bestAccuracy} with corresponding weights: {self.bestWeights} and bias: {self.bestBias}"
+                    f"The training didn't converge after {iteration - 1} runs. The weights resolved are {self.weights}"
                 )
             self.training_result = "not converged"
         else:
@@ -141,3 +114,40 @@ class NumpyPerceptron:
             return predictions
         else:
             return "run the training first so the perceptron can learn the weights "
+
+    def validation(self, validation_dataset, validation_labels):
+        v = np.asarray(validation_dataset)
+        v_y = np.asarray(validation_labels)
+        validation = v @ self.weights + self.bias
+        predictions = (validation > 0).astype(int)
+        accuracy = np.mean(predictions == v_y)
+        if accuracy >= self.bestAccuracy:
+            self.bestAccuracy = accuracy
+            self.bestWeights = self.weights.copy()
+            self.bestBias = self.bias
+
+    def test(self, test_dataset, test_labels):
+        t = np.asarray(test_dataset)
+        t_y = np.asarray(test_labels)
+        tp, tn, fp, fn = 0, 0, 0, 0
+        test = t @ self.bestWeights + self.bestBias
+        test_prediction = (test > 0).astype(int)
+        for i in range(len(test_prediction)):
+            if test_prediction[i] == t_y[i]:
+                if t_y[i] == 1:
+                    tp += 1
+                else:
+                    tn += 1
+            else:
+                if t_y[i] == 1:
+                    fn += 1
+                else:
+                    fp += 1
+        f1 = (2 * tp) / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0
+        a = (tp + tn) / len(test_prediction) if len(test_prediction) else 0
+        precision = tp / (tp + fp) if (tp + fp) else 0
+        recall = tp / (tp + fn) if (tp + fn) else 0
+        spec = tn / (tn + fp) if (tn + fp) else 0
+        print(
+            f"Accuracy: {a} \n Precision: {precision} \nRecall: {recall}\nSpecificity: {spec} \nF1 score was: {f1}."
+        )
