@@ -109,7 +109,10 @@ class NumpyPerceptron:
             predictions = (ws > 0).astype(int)
             return predictions
         elif self.training_result == "not converged":
-            ws = x @ self.bestWeights + self.bestBias
+            if len(self.bestWeights) == 0:  
+                ws = x @ self.weights + self.bias
+            else :
+                ws = x @ self.bestWeights + self.bestBias
             predictions = (ws > 0).astype(int)
             return predictions
         else:
