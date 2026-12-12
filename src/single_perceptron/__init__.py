@@ -71,9 +71,9 @@ def main() -> None:
     print("1, 0", u.predict([1, 0]))
     print("0, 0", u.predict([0, 0]))
 
-    q = Perceptron(max_epoch=500)
-    marks_input = [[15], [28], [35], [36], [34], [33], [39], [40], [52], [68], [88]]
-    marks_labels = [0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1]
+    q = Perceptron(max_epoch=1000)
+    marks_input = [[15], [28], [35], [36], [34], [33], [39], [40], [52], [68], [88],  [35.5], [35.9], [36], [36.1]]
+    marks_labels = [0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1]
     q.fit(marks_input, marks_labels)
     print("36", "pass" if q.predict([36]) else "fail")
     print("30", "pass" if q.predict([30]) else "fail")

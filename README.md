@@ -91,6 +91,32 @@ print(p.predict([[0, 1]]))  # 0
 print(p.predict([[0, 0], [1, 0], [0, 1], [1, 1]]))  # 0, 0, 0, 1
 ```
 
+Apart from them `NumpyPerceptron` provides optional validation dataset and an test dataset feature to measure f1 score, precision, accuracy, recall, specificity:
+- `fit(x, y, validation_dataset, validation_labels, test_dataset, test_labels): trains the perceptron on x (training data) and the best weights resolved are used in the validation dataset on each and every epoch completion and stores the best weights resolved based on accuracy in the validation dataset and the test dataset uses the best resolved weights to give the rubrics
+
+```python
+q = NumpyPerceptron(max_epoch=1000, verbose=True)
+marks_input = [[15], [28], [35], [36], [34], [33], [39], [40], [52], [68], [88], [35.5], [35.9], [36], [36.1]]
+marks_labels = [0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1]
+marks_input_v = [[14], [25], [32], [35.5], [36.5], [33], [37], [38], [52], [68], [88]]
+marks_labels_v = [0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1]
+marks_input_t = [[1], [2.7], [30], [35.7], [36.9], [33.9], [37.3], [38.5], [52], [68], [88]]
+marks_labels_t = [0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1]
+q.fit(marks_input, marks_labels, marks_input_v, marks_labels_v, marks_input_t, marks_labels_t)
+
+'''Output:
+The best accuarcy was 1.0 with corresponding weights: [1.98] and bias: -71.10000000000024
+Accuracy: 1.0 
+ Precision: 1.0 
+Recall: 1.0
+Specificity: 1.0 
+F1 score was: 1.0.
+The training converged after 844 runs. The weights are [1.98] and bias is -71.10000000000024
+'''
+```
+
+
+
 To use it in your own program, create a `main.py` in the root folder and add `from single_perceptron import Perceptron` or for NumPy version `from single_perceptron import NumpyPerceptron`
 
 To see the built-in demo (logic gates, pass/fail marks and loan approval), run:
@@ -115,7 +141,7 @@ Some `max_epoch` values that work for the examples in this repo:
 | Example                       | Epochs needed to converge | `max_epoch` used |
 |-------------------------------|---------------------------|------------------|
 | Logic gates (AND, OR, NOT, NAND, NOR) | well under 100            | `100` (default)  |
-| Pass/fail from marks          | 157                       | `500`            |
+| Pass/fail from marks          | 844                       | `1000`            |
 | Loan approval (scaled data)   | 1479                      | `5000`           |
 
 ## Limitations
